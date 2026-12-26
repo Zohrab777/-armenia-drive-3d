@@ -1,150 +1,45 @@
 <!doctype html>
-<html lang="en">
+<html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<title>Yerevan Drive 3D</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"><meta name="theme-color" content="#101820">
+<title>Armenia Life 3D</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#91c9ed;font-family:system-ui,Arial;color:#fff;touch-action:none}
-canvas{display:block;width:100%;height:100%}
-#hud{position:fixed;inset:12px 12px auto;display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none;text-shadow:0 2px 5px #172536}
-.pill{background:#101b2bcc;border:1px solid #ffffff38;border-radius:14px;padding:8px 12px;font-weight:700;font-size:14px}
-#help{position:fixed;left:50%;top:12px;transform:translateX(-50%);background:#101b2bcc;border:1px solid #ffffff38;border-radius:14px;padding:8px 12px;font-size:12px;text-align:center;pointer-events:none}
-#controls{position:fixed;bottom:18px;left:0;right:0;display:flex;justify-content:space-between;align-items:end;padding:0 18px;gap:12px}
-.cluster{display:flex;gap:10px}
-button{width:66px;height:66px;border-radius:18px;border:1px solid #ffffff66;background:#172536cc;color:white;font-size:25px;font-weight:800;box-shadow:0 5px 15px #0005;touch-action:none}
-button:active{background:#e2a53c;color:#1b2430;transform:scale(.96)}
-#gas{height:82px;background:#1f7c4cdd}#brake{height:72px;background:#a53e3edd}
-#start{position:fixed;inset:0;background:#111b2bd9;display:grid;place-items:center;text-align:center;padding:24px}
-.panel{max-width:440px;background:#172536;border:1px solid #ffffff35;border-radius:24px;padding:26px;box-shadow:0 20px 60px #0008}
-.panel h1{font-size:30px;margin:0 0 8px}.panel p{line-height:1.5;color:#dce7f1}
-#go{width:auto;height:auto;padding:14px 28px;background:#d99a32;border:0;color:#171d25;font-size:17px}
-.small{font-size:12px;color:#bdcbd8}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#9fc6d7;color:#fff;font-family:system-ui,-apple-system,Arial;touch-action:none}canvas{display:block;width:100%;height:100%}#hud{position:fixed;top:env(safe-area-inset-top,10px);left:10px;right:10px;display:flex;justify-content:space-between;gap:8px;pointer-events:none}.chip{background:#101820d9;border:1px solid #ffffff35;border-radius:12px;padding:8px 11px;font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}#rightHud{display:flex;gap:6px}#controls{position:fixed;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;align-items:end;padding:0 14px;pointer-events:none}.cluster{display:flex;gap:9px;pointer-events:auto}button,select{font:inherit} .ctrl{width:62px;height:62px;border-radius:18px;border:1px solid #ffffff75;background:#101820cc;color:#fff;font-size:25px;font-weight:800;touch-action:none;box-shadow:0 4px 14px #0005}.ctrl:active{background:#d99b42;color:#111}.pedal{height:74px;width:66px}.gas{background:#197448e8}.brake{background:#a83d39e8}#topButtons{position:fixed;top:calc(54px + env(safe-area-inset-top));right:10px;display:flex;gap:7px} .smallbtn{background:#101820d9;border:1px solid #ffffff55;color:white;border-radius:10px;padding:8px 10px;font-size:12px;font-weight:700}#start{position:fixed;inset:0;background:linear-gradient(#07121acc,#101820ee);display:grid;place-items:center;padding:20px;overflow:auto}.panel{width:min(460px,100%);background:#172633;border:1px solid #ffffff35;border-radius:22px;padding:22px;box-shadow:0 20px 70px #0008}.panel h1{font-size:27px;margin:0 0 7px}.panel p{font-size:14px;line-height:1.45;color:#d4e0e7}.panel label{display:block;font-size:12px;color:#c5d3dc;margin:12px 0 5px}.panel select{width:100%;padding:12px;border-radius:11px;background:#263b4b;color:white;border:1px solid #ffffff45}#go{width:100%;margin-top:16px;padding:14px;border:0;border-radius:12px;background:#e0a34b;color:#171c20;font-weight:900;font-size:16px}#hint{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);background:#101820c9;padding:7px 10px;border-radius:10px;font-size:11px;white-space:nowrap;pointer-events:none}#toast{position:fixed;top:105px;left:50%;transform:translateX(-50%);background:#101820e8;border:1px solid #ffffff44;padding:9px 13px;border-radius:10px;font-size:12px;display:none}#loading{position:fixed;inset:0;display:grid;place-items:center;background:#101820;color:white;font-weight:700;z-index:5}
 </style>
-</head>
-<body>
-<canvas id="game"></canvas>
-<div id="hud"><div class="pill">🇦🇲 <span id="cityName">YEREVAN</span> DRIVE</div><div class="pill"><span id="carLabel">BMW M5 E60</span> · <span id="speed">0</span> km/h</div></div>
-<div id="help">WASD / arrow keys · Touch controls below</div>
-<button id="citySwitch" style="position:fixed;top:58px;left:12px;width:auto;height:auto;padding:9px 13px;border-radius:12px;font-size:13px">Switch city: Vanadzor</button>
-<div id="controls">
- <div class="cluster"><button id="left">◀</button><button id="right">▶</button></div>
- <div class="cluster"><button id="brake">▼</button><button id="gas">▲</button></div>
-</div>
-<div id="start"><div class="panel">
- <div style="font-size:38px">🇦🇲 🚘</div>
- <h1>Armenia Drive 3D</h1>
- <p>Explore Yerevan and Vanadzor! Drive through Armenian-inspired streets, see the mountains and switch between the two cities whenever you like.</p>
- <p class="small">Choose your car, then drive with A/D or ←/→. Accelerate with W/↑ and brake with S/↓. On a phone, use the buttons.</p>
- <label for="carSelect" style="display:block;text-align:left;margin:12px 0 6px;font-weight:700">Choose your car</label>
- <select id="carSelect" style="width:100%;padding:12px;border-radius:12px;border:1px solid #ffffff55;background:#26384b;color:white;font-size:16px">
-  <option>BMW M5 E60</option><option>BMW M5 F90</option><option>Mercedes E55 AMG</option><option>Mercedes W211</option><option>Audi RS7</option><option>BMW M3 E46</option><option>Mercedes C63 AMG</option><option>Porsche 911</option><option>Lamborghini Huracán</option><option>Ferrari 488</option><option>Audi RS6 Avant</option><option>BMW M4</option>
- </select>
- <button id="go">START DRIVING</button>
-</div></div>
-<script>
-(()=>{
-const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
-let W=0,H=0,dpr=1,player=0,speed=0,dist=0,started=false,steer=0,gas=false,brake=false,last=0,city="Yerevan",carName="BMW M5 E60";
-const keys={};
-function resize(){dpr=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*dpr;canvas.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0)}
-addEventListener('resize',resize);resize();
-function bind(id,down,up){const e=document.getElementById(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();down()});['pointerup','pointercancel','pointerleave'].forEach(t=>e.addEventListener(t,ev=>{ev.preventDefault();up()}))}
-bind('left',()=>keys.ArrowLeft=true,()=>keys.ArrowLeft=false);bind('right',()=>keys.ArrowRight=true,()=>keys.ArrowRight=false);
-bind('gas',()=>gas=true,()=>gas=false);bind('brake',()=>brake=true,()=>brake=false);
-addEventListener('keydown',e=>{keys[e.key]=true;if(['ArrowUp','ArrowDown','ArrowLeft','ArrowRight',' '].includes(e.key))e.preventDefault()});
-addEventListener('keyup',e=>keys[e.key]=false);
-document.getElementById('go').onclick=()=>{carName=document.getElementById('carSelect').value;started=true;document.getElementById('start').style.display='none';last=performance.now()};
-document.getElementById('citySwitch').onclick=()=>{
- city=city==="Yerevan"?"Vanadzor":"Yerevan";
- document.getElementById('cityName').textContent=city.toUpperCase();
- document.getElementById('citySwitch').textContent="Switch city: "+(city==="Yerevan"?"Vanadzor":"Yerevan");
- player=0;
-};
-function poly(points,fill){ctx.fillStyle=fill;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fill()}
-function line(x1,y1,x2,y2,color,width=1){ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke()}
-function draw(){
- const horizon=H*.37, roadTop=W*.10, roadBottom=W*.94;
- const sky=ctx.createLinearGradient(0,0,0,horizon);sky.addColorStop(0,'#71b7e7');sky.addColorStop(1,'#e9d5b2');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
- // distant mountain range / Ararat
- if(city==="Yerevan"){
-  poly([[0,horizon+10],[W*.12,horizon-20],[W*.22,horizon+7],[W*.37,horizon-58],[W*.48,horizon+5],[W*.61,horizon-38],[W*.75,horizon+8],[W*.9,horizon-24],[W,horizon+8],[W,H*.56],[0,H*.56]],'#8b9aa1');
-  poly([[W*.37,horizon-58],[W*.32,horizon+4],[W*.39,horizon-14],[W*.43,horizon+4],[W*.48,horizon+5]],'#eee9dc');
-  poly([[0,horizon+15],[W*.18,horizon-3],[W*.31,horizon+18],[W*.5,horizon-5],[W*.68,horizon+17],[W*.86,horizon-2],[W,horizon+16],[W,H*.62],[0,H*.62]],'#a9b5a2');
- }else{
-  // Green Lori hills around Vanadzor
-  poly([[0,horizon+18],[W*.12,horizon-30],[W*.25,horizon+12],[W*.4,horizon-45],[W*.54,horizon+8],[W*.7,horizon-35],[W*.86,horizon+14],[W,horizon-18],[W,H*.61],[0,H*.61]],'#647f69');
-  poly([[0,horizon+32],[W*.18,horizon-2],[W*.33,horizon+23],[W*.52,horizon-12],[W*.7,horizon+22],[W*.87,horizon-4],[W,horizon+24],[W,H*.64],[0,H*.64]],'#91a77a');
- }
- // city blocks
- for(let i=0;i<13;i++){
-  const x=i*W/12, bw=W/17, bh=22+(i*37%55);
-  ctx.fillStyle=['#c7a98b','#d9c6a9','#a98c77','#e0d1b8'][i%4];
-  ctx.fillRect(x,horizon+28-bh,bw,bh);
-  for(let wx=x+5;wx<x+bw-3;wx+=10)for(let wy=horizon+33-bh;wy<horizon+20;wy+=12){ctx.fillStyle='#665f57';ctx.fillRect(wx,wy,4,5)}
- }
- // ground
- ctx.fillStyle=city==='Vanadzor'?'#62824f':'#718b55';ctx.fillRect(0,horizon+30,W,H);
- // road perspective
- const curve=Math.sin(dist*.00045)*W*.08;
- poly([[W*.5-roadTop/2+curve,horizon],[W*.5+roadTop/2+curve,horizon],[W*.5+roadBottom/2+curve,H],[W*.5-roadBottom/2+curve,H]],'#45484c');
- // shoulders
- const leftTop=W*.5-roadTop/2+curve,leftBot=W*.5-roadBottom/2+curve,rightTop=W*.5+roadTop/2+curve,rightBot=W*.5+roadBottom/2+curve;
- poly([[leftTop-8,horizon],[leftTop,horizon],[leftBot,H],[leftBot-22,H]],'#d5c6a7');
- poly([[rightTop,horizon],[rightTop+8,horizon],[rightBot+22,H],[rightBot,H]],'#d5c6a7');
- // lane dashes
- for(let i=0;i<12;i++){
-  const t=((i/12+(dist*.00012)%1)%1), y=horizon+(H-horizon)*t*t;
-  const half=roadTop/2+(roadBottom-roadTop)/2*t*t;
-  const dash=4+20*t*t;
-  ctx.fillStyle='#f4e8c9';
-  ctx.fillRect(W*.5+curve-half/3-dash/2,y,dash,Math.max(2, dash*.45));
-  ctx.fillRect(W*.5+curve+half/3-dash/2,y,dash,Math.max(2, dash*.45));
- }
- // roadside trees / lamps
- for(let i=0;i<10;i++){
-  const t=((i/10+(dist*.00009)%1)%1), y=horizon+(H-horizon)*t*t;
-  const scale=.15+1.25*t*t, roadHalf=roadTop/2+(roadBottom-roadTop)/2*t*t;
-  for(const side of [-1,1]){
-   const x=W*.5+curve+side*(roadHalf+25*scale);
-   ctx.fillStyle='#5d4533';ctx.fillRect(x-3*scale,y-22*scale,6*scale,24*scale);
-   ctx.fillStyle='#416d43';ctx.beginPath();ctx.arc(x,y-27*scale,13*scale,0,Math.PI*2);ctx.fill();
-   if(i%2===0){ctx.strokeStyle='#e7d8b8';ctx.lineWidth=2*scale;ctx.beginPath();ctx.moveTo(x+side*12*scale,y);ctx.lineTo(x+side*12*scale,y-48*scale);ctx.stroke()}
-  }
- }
- // player car, rear view
- const cx=W*.5+player*W*.25, cy=H*.82, cw=Math.min(W*.22,112), ch=cw*.72;
- ctx.save();ctx.translate(cx,cy);
- const carColors={"BMW M5 E60":"#17191d","BMW M5 F90":"#252a30","Mercedes E55 AMG":"#22252a","Mercedes W211":"#333941","Audi RS7":"#30343b","BMW M3 E46":"#164b87","Mercedes C63 AMG":"#8c2528","Porsche 911":"#b9b9b4","Lamborghini Huracán":"#d7c52d","Ferrari 488":"#b32228","Audi RS6 Avant":"#343a42","BMW M4":"#1d5b9b"};
- const paint=carColors[carName]||"#b52f35";
- poly([[-cw*.55,ch*.35],[-cw*.48,-ch*.28],[-cw*.29,-ch*.55],[cw*.29,-ch*.55],[cw*.48,-ch*.28],[cw*.55,ch*.35]],paint);
- poly([[-cw*.34,-ch*.25],[-cw*.23,-ch*.48],[cw*.23,-ch*.48],[cw*.34,-ch*.25]],'#243b4c');
- poly([[-cw*.4,ch*.18],[-cw*.37,-ch*.18],[cw*.37,-ch*.18],[cw*.4,ch*.18]],paint);
- ctx.fillStyle='#ffe9b0';ctx.fillRect(-cw*.44,ch*.12,cw*.16,ch*.1);ctx.fillRect(cw*.28,ch*.12,cw*.16,ch*.1);
- ctx.fillStyle='#f6d2a0';ctx.fillRect(-cw*.52,ch*.3,cw*.15,ch*.08);ctx.fillRect(cw*.37,ch*.3,cw*.15,ch*.08);
- ctx.fillStyle='#15191e';ctx.fillRect(-cw*.52,ch*.32,cw*.16,ch*.22);ctx.fillRect(cw*.36,ch*.32,cw*.16,ch*.22);
- ctx.fillStyle='#eee';ctx.fillRect(-cw*.1,ch*.02,cw*.2,ch*.09);
- ctx.restore();
- // subtle vignette
- const vg=ctx.createRadialGradient(W/2,H/2,H*.2,W/2,H/2,H*.85);vg.addColorStop(0,'#0000');vg.addColorStop(1,'#10172255');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}</script>
+</head><body>
+<div id="loading">🇦🇲 Armenia Life 3D wird geladen …</div>
+<div id="hud"><div class="chip">🇦🇲 <span id="cityLabel">YEREVAN</span> · OPEN WORLD</div><div id="rightHud"><div class="chip"><span id="carLabel">BMW M5 E60</span></div><div class="chip"><span id="speed">0</span> km/h</div></div></div>
+<div id="topButtons"><button class="smallbtn" id="cameraBtn">KAMERA</button><button class="smallbtn" id="cityBtn">STADT ↔</button></div>
+<div id="hint">Fahre frei durch die Stadt · Verkehr auf den Straßen</div><div id="toast"></div>
+<div id="controls"><div class="cluster"><button class="ctrl" id="left">◀</button><button class="ctrl" id="right">▶</button></div><div class="cluster"><button class="ctrl pedal brake" id="brake">▼</button><button class="ctrl pedal gas" id="gas">▲</button></div></div>
+<div id="start"><div class="panel"><div style="font-size:34px">🇦🇲 🚘</div><h1>Armenia Life 3D</h1><p>Eine kleine Open-World-Fahrwelt: Erkunde Straßen, Häuser und Berge in Yerevan und Vanadzor. Andere Autos fahren durch die Stadt. Das Spiel ist eine eigenständige Browser-Version, kein GTA-5-Klon.</p><label for="citySelect">Stadt</label><select id="citySelect"><option>Yerevan</option><option>Vanadzor</option></select><label for="carSelect">Dein Auto</label><select id="carSelect"><option>BMW M5 E60</option><option>BMW M5 F90</option><option>Mercedes E55 AMG</option><option>Mercedes W211</option><option>Audi RS7</option><option>BMW M3 E46</option><option>Mercedes C63 AMG</option><option>Porsche 911</option><option>Lamborghini Huracán</option><option>Ferrari 488</option><option>Audi RS6 Avant</option><option>BMW M4</option></select><button id="go">SPIEL STARTEN</button><p style="font-size:11px;margin-bottom:0">Tipp: Querformat bietet mehr Platz. Nutze die Pfeile und Gas/Bremse. Tippe auf KAMERA für die Cockpitansicht.</p></div></div>
+<script type="module">
+import * as THREE from 'three';
+const $=id=>document.getElementById(id);let scene,camera,renderer,clock,player,city='Yerevan',carName='BMW M5 E60',speed=0,steer=0,gas=false,brake=false,started=false,cameraMode=0,worldGroup,traffic=[],buildings=[],roadMat,playerPaint;const keys={};
+const colors={'BMW M5 E60':0x20252b,'BMW M5 F90':0x343b45,'Mercedes E55 AMG':0x20252a,'Mercedes W211':0x8c9298,'Audi RS7':0x333943,'BMW M3 E46':0x164b87,'Mercedes C63 AMG':0x8c2528,'Porsche 911':0xb8b8b2,'Lamborghini Huracán':0xd9c52a,'Ferrari 488':0xb32228,'Audi RS6 Avant':0x343a42,'BMW M4':0x1d5b9b};
+function mat(color,rough=.8){return new THREE.MeshStandardMaterial({color,roughness:rough})}const mats={road:mat(0x343a40),side:mat(0xb9b1a2),line:mat(0xe9dfc8),grass:mat(0x6f8657),tree:mat(0x356341),trunk:mat(0x654a35),window:mat(0x7895a3,.35)};
+function box(parent,x,y,z,sx,sy,sz,material){let m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
+function makeCar(color=0x20252b){let g=new THREE.Group(),body=mat(color,.35),glass=mat(0x263e50,.22),black=mat(0x11151a,.6),tire=mat(0x17191b);box(g,0,.62,0,1.9,.55,4.1,body);box(g,0,1.08,-.25,1.52,.62,2.0,body);box(g,0,1.12,-.28,1.42,.48,1.55,glass);box(g,0,.43,1.94,1.55,.18,.12,black);for(let x of [-.98,.98])for(let z of [-1.35,1.35]){let w=new THREE.Mesh(new THREE.CylinderGeometry(.36,.36,.2,16),tire);w.rotation.z=Math.PI/2;w.position.set(x,.38,z);g.add(w)}for(let x of [-.62,.62]){box(g,x,.68,2.07,.35,.2,.08,mat(0xffe6b0));box(g,x,.68,-2.07,.35,.2,.08,mat(0xc7352d))}return g}
+function addTree(x,z){let g=new THREE.Group();let t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.17,1.4,7),mats.trunk);t.position.y=.7;g.add(t);let crown=new THREE.Mesh(new THREE.SphereGeometry(.8,8,7),mats.tree);crown.position.y=1.8;g.add(crown);g.position.set(x,0,z);worldGroup.add(g)}
+function building(x,z,w,d,h,color){let g=new THREE.Group();box(g,0,h/2,0,w,h,d,mat(color));for(let y=1.1;y<h-.5;y+=1.25)for(let xx=-w/2+.55;xx<w/2-.25;xx+=1.25){let win=box(g,xx,y,d/2+.012,.48,.55,.035,mats.window);win.castShadow=false}g.position.set(x,0,z);worldGroup.add(g);buildings.push(g)}
+function createWorld(which){if(worldGroup)scene.remove(worldGroup);worldGroup=new THREE.Group();scene.add(worldGroup);traffic=[];buildings=[];const ground=box(worldGroup,0,-.35,0,240,.5,240,mats.grass);const road=box(worldGroup,0,.005,0,15,.08,220,mats.road);const cross=box(worldGroup,0,.01,0,220,.08,15,mats.road);for(let z=-100;z<=100;z+=20){box(worldGroup,0,.06,z,0.18,.025,7,mats.line)}for(let x=-100;x<=100;x+=20){box(worldGroup,x,.06,0,7,.025,.18,mats.line)}
+// sidewalks and city blocks
+for(let z=-100;z<=100;z+=20){box(worldGroup,8.5,.1,z,2,.22,19,mats.side);box(worldGroup,-8.5,.1,z,2,.22,19,mats.side)}for(let x=-100;x<=100;x+=20){box(worldGroup,x,.1,8.5,19,.22,2,mats.side);box(worldGroup,x,.1,-8.5,19,.22,2,mats.side)}
+let palette=which==='Yerevan'?[0xc8a27e,0xd7c2a3,0xa98c76,0xe0d4c1,0xb7a18d]:[0xb5bda0,0xd0c1a8,0x9caa91,0xd8d2bf,0x9b8c7c];for(let x=-90;x<=90;x+=20)for(let z=-90;z<=90;z+=20){if(Math.abs(x)<12||Math.abs(z)<12)continue;let w=8+Math.random()*5,d=8+Math.random()*5,h=5+Math.random()*14;building(x+(Math.random()-.5)*3,z+(Math.random()-.5)*3,w,d,h, palette[Math.floor(Math.random()*palette.length)]);if(Math.random()>.45)addTree(x+7,z+7)}
+// city landmark and distant hills/mountain silhouettes
+for(let i=0;i<18;i++){let hill=new THREE.Mesh(new THREE.ConeGeometry(8+Math.random()*8,18+Math.random()*20,6),mat(which==='Yerevan'?0x89949a:0x58765d));hill.position.set(-110+i*13,8,-118-Math.random()*12);worldGroup.add(hill)}
+if(which==='Yerevan'){let landmark=box(worldGroup,-27,4,-28,12,8,3,mat(0xb66e48));landmark.rotation.y=-.3}else{let landmark=box(worldGroup,27,3,28,10,6,3,mat(0xc2b39b));}
+// AI traffic on two main streets; cars loop along straight roads
+for(let i=0;i<14;i++){let axis=i%2===0?'z':'x',lane=(i%4<2?-1:1)*3.2,vehicle=makeCar([0xeeeeee,0x30363c,0x9b2929,0x243f68,0xaaa79e,0x252525][i%6]);vehicle.scale.setScalar(.78);let sign=i%2===0?(i%4===0?1:-1):(i%4===0?-1:1);vehicle.userData={axis,lane,sign,offset:-95+Math.random()*190,speed:7+Math.random()*8};worldGroup.add(vehicle);traffic.push(vehicle)}
 }
-function loop(now){
- const dt=Math.min((now-last)/1000||0,.04);last=now;
- if(started){
-  const left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D;
-  const accelerating=gas||keys.ArrowUp||keys.w||keys.W, braking=brake||keys.ArrowDown||keys.s||keys.S;
-  if(accelerating)speed=Math.min(150,speed+55*dt);else speed=Math.max(0,speed-12*dt);
-  if(braking)speed=Math.max(0,speed-100*dt);
-  steer=(right?1:0)-(left?1:0);
-  player=Math.max(-1.35,Math.min(1.35,player+steer*dt*(.8+speed/70)));
-  if(speed>0)dist+=speed*dt*2.8;
-  // gentle return to centre
-  if(!steer)player*=Math.pow(.985,dt*60);
-  document.getElementById('speed').textContent=Math.round(speed);document.getElementById('carLabel').textContent=carName;
- }
- draw();requestAnimationFrame(loop);
-}
-requestAnimationFrame(t=>{last=t;loop(t)});
-})();
-</script>
-</body></html>
+function init(){scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc6d7);scene.fog=new THREE.Fog(0x9fc6d7,95,220);camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,400);renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});renderer.setPixelRatio(Math.min(devicePixelRatio,1.6));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.insertBefore(renderer.domElement,$('hud'));scene.add(new THREE.HemisphereLight(0xe7f5ff,0x59604a,2));let sun=new THREE.DirectionalLight(0xffe2b5,2.2);sun.position.set(-35,70,25);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);clock=new THREE.Clock();createWorld(city);player=makeCar(colors[carName]);player.position.set(0,0,35);scene.add(player);camera.position.set(0,7,45);window.addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});$('loading').style.display='none';animate()}
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';setTimeout(()=>$('toast').style.display='none',1800)}
+function setCity(c){city=c;$('cityLabel').textContent=c.toUpperCase();createWorld(c);player.position.set(0,0,35);player.rotation.y=0;speed=0;toast(c==='Yerevan'?'Willkommen in Yerevan!':'Willkommen in Vanadzor!')}
+function animate(){requestAnimationFrame(animate);let dt=Math.min(clock.getDelta(),.04);if(started){let forward=gas||keys.ArrowUp||keys.w||keys.W,back=brake||keys.ArrowDown||keys.s||keys.S,left=keys.ArrowLeft||keys.a||keys.A,right=keys.ArrowRight||keys.d||keys.D;let steerInput=(right?1:0)-(left?1:0);if(forward)speed=Math.min(48,speed+23*dt);else speed=Math.max(0,speed-5*dt);if(back)speed=Math.max(-8,speed-38*dt);player.rotation.y-=steerInput*dt*(.65+Math.abs(speed)*.025)*(speed<0?-1:1);let dir=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y));player.position.addScaledVector(dir,speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-108,108);player.position.z=THREE.MathUtils.clamp(player.position.z,-108,108);
+for(let v of traffic){let u=v.userData;u.offset+=u.speed*dt*u.sign;if(u.offset>108)u.offset=-108;if(u.offset< -108)u.offset=108;if(u.axis==='z'){v.position.set(u.lane,0,u.offset);v.rotation.y=u.sign>0?0:Math.PI}else{v.position.set(u.offset,0,u.lane);v.rotation.y=u.sign>0?Math.PI/2:-Math.PI/2}}
+$('speed').textContent=Math.round(Math.abs(speed)*3.6);}
+let target,look;if(cameraMode===0){let back=new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y)).multiplyScalar(-9);target=player.position.clone().add(new THREE.Vector3(0,5,0)).add(back);look=player.position.clone().add(new THREE.Vector3(0,1,0)).add(new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y)).multiplyScalar(5))}else{target=player.position.clone().add(new THREE.Vector3(0,1.45,0)).add(new THREE.Vector3(Math.sin(player.rotation.y),0,Math.cos(player.rotation.y)).multiplyScalar(.35));look=target.clone().add(new THREE.Vector3(Math.sin(player.rotation.y),-.08,Math.cos(player.rotation.y)).multiplyScalar(18))}camera.position.lerp(target,.12);camera.lookAt(look);renderer.render(scene,camera)}
+function bind(id,on,off){let e=$(id);e.addEventListener('pointerdown',ev=>{ev.preventDefault();e.setPointerCapture(ev.pointerId);on()});['pointerup','pointercancel','lostpointercapture'].forEach(t=>e.addEventListener(t,ev=>{ev.preventDefault();off()}))}bind('left',()=>keys.ArrowLeft=true,()=>keys.ArrowLeft=false);bind('right',()=>keys.ArrowRight=true,()=>keys.ArrowRight=false);bind('gas',()=>gas=true,()=>gas=false);bind('brake',()=>brake=true,()=>brake=false);window.addEventListener('keydown',e=>{keys[e.key]=true});window.addEventListener('keyup',e=>keys[e.key]=false);
+$('go').onclick=()=>{city=$('citySelect').value;carName=$('carSelect').value;$('cityLabel').textContent=city.toUpperCase();$('carLabel').textContent=carName;started=true;$('start').style.display='none';if(player)scene.remove(player);if(scene){createWorld(city);player=makeCar(colors[carName]);player.position.set(0,0,35);scene.add(player)}};$('cameraBtn').onclick=()=>{cameraMode=(cameraMode+1)%2;toast(cameraMode?'Cockpitkamera':'Verfolgerkamera')};$('cityBtn').onclick=()=>setCity(city==='Yerevan'?'Vanadzor':'Yerevan');init();
+</script></body></html>
